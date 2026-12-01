@@ -1088,8 +1088,10 @@ function maxExpFor(level) {
 }
 
 function titleFor(level) {
+  if (level >= 999) return "Creator";
   return level <= 10 ? "Newbie" : level <= 20 ? "Mid" : "Native";
 }
+
 
 // Tambah EXP; sisa EXP berlebih dibawa ke level berikutnya. Return jumlah level yang naik.
 function addExp(p, gain) {
