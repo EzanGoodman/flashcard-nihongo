@@ -1,11 +1,15 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kartu Nihongo</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: one narrow column. Menu = two labelled groups of topic rows.
+/* Layout: one narrow column. Menu = profile card + two labelled groups of topic rows.
    Play = progress, a ruled practice box, an answer slot, one thumb-height button. */
 :root {
+  color-scheme: light;
   --bg: #EEF2F5;
   --surface: #FFFFFF;
   --ink: #14233A;
@@ -15,8 +19,17 @@
   --accent: #00808B;
   --accent-ink: #FFFFFF;
   --accent-soft: #D6EDEF;
+  --b-newbie-bg: #D6EDEF;
+  --b-newbie-fg: #0B4A52;
+  --b-mid-bg: #FBE6BC;
+  --b-mid-fg: #5E3B00;
+  --b-native-bg: #E2DBFA;
+  --b-native-fg: #35238A;
+  --err-bg: #FDE7E4;
+  --err-fg: #8A1C14;
   --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-kana: "Klee One", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --font-mix: "Plus Jakarta Sans", "Klee One", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
   --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -30,6 +43,14 @@
     --accent: #4CC9D4;
     --accent-ink: #052229;
     --accent-soft: #143B44;
+    --b-newbie-bg: #143B44;
+    --b-newbie-fg: #9BE7EE;
+    --b-mid-bg: #40300F;
+    --b-mid-fg: #F6D58C;
+    --b-native-bg: #2D2760;
+    --b-native-fg: #D2C9FF;
+    --err-bg: #3A1C1B;
+    --err-fg: #FFB9B0;
     color-scheme: dark;
   }
 }
@@ -43,12 +64,26 @@
   --accent: #4CC9D4;
   --accent-ink: #052229;
   --accent-soft: #143B44;
+  --b-newbie-bg: #143B44;
+  --b-newbie-fg: #9BE7EE;
+  --b-mid-bg: #40300F;
+  --b-mid-fg: #F6D58C;
+  --b-native-bg: #2D2760;
+  --b-native-fg: #D2C9FF;
+  --err-bg: #3A1C1B;
+  --err-fg: #FFB9B0;
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+[hidden] { display: none !important; }
+html {
+  height: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
 body {
+  height: 100%;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
@@ -71,6 +106,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 }
 .screen { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .muted { color: var(--muted); }
+.boot { align-items: center; justify-content: center; text-align: center; }
 
 /* Ruled practice paper: used by the big box and the small tile icons for kana */
 .box[data-kind="kana"],
@@ -83,6 +119,21 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   background-position: center, center;
   background-repeat: no-repeat;
 }
+
+/* ---------- Title badge ---------- */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  background: var(--b-newbie-bg);
+  color: var(--b-newbie-fg);
+}
+.badge[data-title="Mid"] { background: var(--b-mid-bg); color: var(--b-mid-fg); }
+.badge[data-title="Native"] { background: var(--b-native-bg); color: var(--b-native-fg); }
 
 /* ---------- Menu ---------- */
 .intro { padding-block: 12px 4px; }
@@ -133,13 +184,96 @@ h1 {
 .tile-glyph[data-kind="kana"] { font-family: var(--font-kana); font-weight: 600; }
 .tile-glyph[data-kind="word"] { font-family: var(--font-emoji); }
 .tile-name { display: block; font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
-.tile-count { display: block; color: var(--muted); font-size: 0.85rem; }
+.tile-count { display: block; color: var(--muted); font-size: 0.85rem; font-family: var(--font-mix); }
 .tile-go { color: var(--muted); font-size: 1.2rem; }
 @media (hover: hover) {
   .tile:hover { border-color: var(--accent); }
   .tile:hover .tile-go { color: var(--accent); }
 }
 .tile:active { transform: translateY(1px); }
+.sub-lead { margin: 18px 0 14px; }
+
+/* ---------- Profile card ---------- */
+.me {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.me-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.me-id { min-width: 0; display: grid; justify-items: start; gap: 2px; }
+.me-name {
+  margin: 0;
+  max-width: 100%;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.me-streak { text-align: right; line-height: 1.1; }
+.me-streak .num { display: block; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.me-streak .lbl { font-size: 0.75rem; color: var(--muted); }
+.lv-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; }
+.lv-row strong { font-weight: 800; }
+.lv-row span { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.exp-bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.exp-bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+.me-actions { display: flex; gap: 8px; }
+.me-actions .ghost { flex: 1; }
+.ghost.strong { background: var(--accent-soft); border-color: transparent; }
+
+/* ---------- Auth ---------- */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 24px;
+  padding: 4px;
+  background: var(--line);
+  border-radius: 12px;
+}
+.tab {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); }
+.form { display: grid; gap: 14px; margin-top: 18px; }
+.field { display: grid; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+.field input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.field input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.err { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--err-bg); color: var(--err-fg); font-size: 0.92rem; }
 
 /* ---------- Play ---------- */
 .bar {
@@ -246,6 +380,7 @@ h1 {
   cursor: pointer;
   overflow: hidden;
 }
+.primary:disabled { opacity: 0.6; cursor: default; }
 .primary-label { position: relative; }
 .fill {
   position: absolute;
@@ -259,7 +394,7 @@ h1 {
 }
 .primary:not([data-state="count"]) .fill { opacity: 0; }
 .primary[data-state="count"] { background: var(--accent-soft); color: var(--ink); cursor: default; }
-.primary:active:not([data-state="count"]) { transform: translateY(1px); }
+.primary:active:not([data-state="count"]):not(:disabled) { transform: translateY(1px); }
 
 .secondary {
   width: 100%;
@@ -289,20 +424,142 @@ h1 {
 .done-body p.muted { margin: 0; }
 .actions { display: grid; gap: 10px; width: 100%; }
 
+.exp-result { display: grid; gap: 6px; justify-items: center; width: 100%; max-width: 20rem; margin-top: 18px; }
+.exp-gain { margin: 0; font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--accent); }
+.exp-level { margin: 0; font-weight: 700; }
+.exp-level.up { color: var(--accent); }
+.exp-result .exp-bar { width: 100%; }
+.exp-meta, .exp-save { margin: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Leaderboard modal ---------- */
+.modal {
+  width: min(calc(100% - 32px), 30rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+.modal::backdrop { background: rgba(6, 14, 22, 0.6); }
+.modal-card { display: grid; gap: 12px; padding: 16px; max-height: min(88vh, 42rem); overflow-y: auto; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.modal-head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+.modal-sub { margin: 0; font-size: 0.9rem; }
+.lb-head, .lb-row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 5.4rem 3.4rem; gap: 8px; align-items: center; }
+.lb-head { padding: 0 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lb-row { padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.lb-row.is-me { background: var(--accent-soft); border-color: transparent; }
+.lb-rank { text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lb-who { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.lb-name { max-width: 100%; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-num { display: flex; flex-direction: column; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lb-num strong { font-weight: 800; }
+.lb-num small { color: var(--muted); font-size: 0.72rem; }
+.lb-status { margin: 0; font-size: 0.9rem; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
   .fill { display: none; }
   .reveal { transform: none; }
 }
 </style>
-
+</head>
+<body>
 <main id="app">
-  <section id="menu" class="screen" aria-labelledby="title">
+  <section id="boot" class="screen boot" aria-live="polite">
+    <p id="bootMsg" class="muted">Memuat…</p>
+  </section>
+
+  <section id="auth" class="screen" aria-labelledby="authTitle" hidden>
+    <header class="intro">
+      <h1 id="authTitle">Kartu Nihongo</h1>
+      <p class="lead">Masuk untuk menyimpan EXP, level, dan streak kamu.</p>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Masuk atau daftar">
+      <button id="tabLogin" class="tab" role="tab" aria-selected="true" type="button">Masuk</button>
+      <button id="tabRegister" class="tab" role="tab" aria-selected="false" type="button">Daftar</button>
+    </div>
+    <form id="authForm" class="form" novalidate>
+      <label id="fieldUsername" class="field" hidden>
+        <span>Username</span>
+        <input id="inUsername" type="text" maxlength="20" autocomplete="nickname" placeholder="Tampil di profil dan leaderboard">
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input id="inEmail" type="email" inputmode="email" autocomplete="email" placeholder="nama@email.com">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input id="inPassword" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter">
+      </label>
+      <p id="authError" class="err" role="alert" hidden></p>
+      <button id="authSubmit" class="primary" type="submit">Masuk</button>
+    </form>
+  </section>
+
+  <section id="menu" class="screen" aria-labelledby="title" hidden>
     <header class="intro">
       <h1 id="title">Kartu Nihongo</h1>
       <p class="lead">Pilih topik, tebak dulu, lalu tekan Udah jawab. Jawaban muncul 2 detik kemudian.</p>
     </header>
+
+    <section id="me" class="me" aria-label="Profil">
+      <div class="me-top">
+        <span id="meAvatar" class="avatar" aria-hidden="true">?</span>
+        <div class="me-id">
+          <p id="meName" class="me-name"></p>
+          <span id="meTitle" class="badge" data-title="Newbie">Newbie</span>
+        </div>
+        <div class="me-streak">
+          <span id="meStreak" class="num">0</span>
+          <span class="lbl">hari streak</span>
+        </div>
+      </div>
+      <div>
+        <div class="lv-row">
+          <strong id="meLevel">Level 1</strong>
+          <span id="meExp" class="muted">0 / 20.000 EXP</span>
+        </div>
+        <div id="meBarTrack" class="exp-bar" role="progressbar" aria-label="Progres EXP" aria-valuemin="0" aria-valuemax="20000" aria-valuenow="0">
+          <span id="meBar"></span>
+        </div>
+      </div>
+      <div class="me-actions">
+        <button id="btnLb" class="ghost strong" type="button">Leaderboard</button>
+        <button id="btnLogout" class="ghost" type="button">Keluar</button>
+      </div>
+    </section>
+
     <div id="groups" class="groups"></div>
+  </section>
+
+  <section id="sub" class="screen" hidden>
+    <header class="bar">
+      <button id="subBack" class="ghost" type="button">← Menu</button>
+      <h2 id="subTitle" class="topic-name"></h2>
+      <span class="counter"></span>
+    </header>
+    <p class="sub-lead muted">Pilih bagian yang mau ditebak.</p>
+    <div id="subTiles" class="tiles"></div>
   </section>
 
   <section id="play" class="screen" hidden>
@@ -330,6 +587,15 @@ h1 {
       <p class="done-kana" lang="ja" aria-hidden="true">おわり</p>
       <h2>Semua kartu sudah lewat</h2>
       <p id="doneSub" class="muted"></p>
+      <div id="expResult" class="exp-result" aria-live="polite" hidden>
+        <p id="expGain" class="exp-gain"></p>
+        <p id="expLevel" class="exp-level"></p>
+        <div id="expBarTrack" class="exp-bar" role="progressbar" aria-label="Progres EXP" aria-valuemin="0" aria-valuemax="20000" aria-valuenow="0">
+          <span id="expBar"></span>
+        </div>
+        <p id="expMeta" class="exp-meta muted"></p>
+        <p id="expSave" class="exp-save muted"></p>
+      </div>
     </div>
     <div class="actions">
       <button id="again" class="primary" type="button">Ulang, urutan diacak</button>
@@ -337,6 +603,21 @@ h1 {
     </div>
   </section>
 </main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="lb" class="modal" aria-labelledby="lbTitle">
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2 id="lbTitle">Leaderboard</h2>
+      <button id="lbClose" class="ghost" type="button">Tutup</button>
+    </header>
+    <p class="modal-sub muted">10 teratas, diurutkan dari level tertinggi lalu EXP tertinggi.</p>
+    <div class="lb-head" aria-hidden="true"><span>#</span><span>Pemain</span><span>Level</span><span>Streak</span></div>
+    <ol id="lbList" class="lb-list"></ol>
+    <p id="lbStatus" class="lb-status muted" role="status"></p>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -369,15 +650,31 @@ h1 {
     kata.push({ q: toKata(tok[i]), a: tok[i + 1], note: note });
   }
 
+  // 10 baris kana: jumlah huruf per baris (total 46)
+  var ROWS = [["A", 5], ["KA", 5], ["SA", 5], ["TA", 5], ["NA", 5], ["HA", 5], ["MA", 5], ["YA", 3], ["RA", 5], ["WA", 3]];
+  function kanaSubs(cards) {
+    var subs = [], pos = 0;
+    ROWS.forEach(function (r) {
+      var part = cards.slice(pos, pos + r[1]);
+      pos += r[1];
+      subs.push({
+        name: "Baris " + r[0],
+        short: r[0],
+        preview: part[0].q,
+        hint: part.map(function (c) { return c.q; }).join(" "),
+        cards: part
+      });
+    });
+    return subs;
+  }
+
   function words(rows) {
     return rows.map(function (r) { return { q: r[0], kana: r[1], romaji: r[2], arti: r[3] }; });
   }
 
-  var HEWAN = words([
+  var HEWAN_DARAT = words([
     ["🐶", "いぬ", "inu", "anjing"],
     ["🐱", "ねこ", "neko", "kucing"],
-    ["🐦", "とり", "tori", "burung"],
-    ["🐟", "さかな", "sakana", "ikan"],
     ["🐄", "うし", "ushi", "sapi"],
     ["🐴", "うま", "uma", "kuda"],
     ["🐒", "さる", "saru", "monyet"],
@@ -386,7 +683,85 @@ h1 {
     ["🐘", "ぞう", "zou", "gajah"],
     ["🐯", "とら", "tora", "harimau"],
     ["🐸", "かえる", "kaeru", "katak"],
-    ["🦁", "ライオン", "raion", "singa"]
+    ["🦁", "ライオン", "raion", "singa"],
+    ["🐷", "ぶた", "buta", "babi"],
+    ["🐑", "ひつじ", "hitsuji", "domba"],
+    ["🐐", "やぎ", "yagi", "kambing"],
+    ["🐓", "にわとり", "niwatori", "ayam"],
+    ["🐻", "くま", "kuma", "beruang"],
+    ["🐼", "パンダ", "panda", "panda"],
+    ["🐨", "コアラ", "koara", "koala"],
+    ["🦊", "きつね", "kitsune", "rubah"],
+    ["🐺", "おおかみ", "ookami", "serigala"],
+    ["🦌", "しか", "shika", "rusa"],
+    ["🦒", "キリン", "kirin", "jerapah"],
+    ["🦓", "シマウマ", "shimauma", "zebra"],
+    ["🐪", "ラクダ", "rakuda", "unta"],
+    ["🐭", "ねずみ", "nezumi", "tikus"],
+    ["🐿️", "リス", "risu", "tupai"],
+    ["🐍", "へび", "hebi", "ular"],
+    ["🐊", "ワニ", "wani", "buaya"],
+    ["🦎", "とかげ", "tokage", "kadal"],
+    ["🐜", "あり", "ari", "semut"],
+    ["🦍", "ゴリラ", "gorira", "gorila"],
+    ["🦘", "カンガルー", "kangaruu", "kanguru"],
+    ["🦏", "サイ", "sai", "badak"],
+    ["🐌", "かたつむり", "katatsumuri", "siput"]
+  ]);
+
+  var HEWAN_LAUT = words([
+    ["🐟", "さかな", "sakana", "ikan"],
+    ["🐠", "ねったいぎょ", "nettaigyo", "ikan hias tropis"],
+    ["🐡", "ふぐ", "fugu", "ikan buntal"],
+    ["🦈", "サメ", "same", "hiu"],
+    ["🐬", "イルカ", "iruka", "lumba-lumba"],
+    ["🐳", "クジラ", "kujira", "paus"],
+    ["🐙", "タコ", "tako", "gurita"],
+    ["🦑", "イカ", "ika", "cumi-cumi"],
+    ["🦀", "カニ", "kani", "kepiting"],
+    ["🦐", "エビ", "ebi", "udang"],
+    ["🦞", "ロブスター", "robusutaa", "lobster"],
+    ["🐚", "かい", "kai", "kerang"],
+    ["🦭", "アザラシ", "azarashi", "anjing laut"],
+    ["🦪", "かき", "kaki", "tiram"]
+  ]);
+
+  var HEWAN_UDARA = words([
+    ["🐦", "とり", "tori", "burung"],
+    ["🦅", "わし", "washi", "elang"],
+    ["🦉", "ふくろう", "fukurou", "burung hantu"],
+    ["🦆", "あひる", "ahiru", "bebek"],
+    ["🕊️", "はと", "hato", "merpati"],
+    ["🦜", "オウム", "oumu", "burung nuri"],
+    ["🦚", "くじゃく", "kujaku", "merak"],
+    ["🦢", "はくちょう", "hakuchou", "angsa"],
+    ["🦩", "フラミンゴ", "furamingo", "flamingo"],
+    ["🦇", "コウモリ", "koumori", "kelelawar"],
+    ["🦋", "ちょう", "chou", "kupu-kupu"],
+    ["🐝", "はち", "hachi", "lebah"],
+    ["🐞", "てんとうむし", "tentoumushi", "kepik"],
+    ["🦟", "か", "ka", "nyamuk"]
+  ]);
+
+  var HEWAN = HEWAN_DARAT.concat(HEWAN_LAUT, HEWAN_UDARA);
+
+  var TUMBUHAN = words([
+    ["🌸", "さくら", "sakura", "bunga sakura"],
+    ["🌼", "はな", "hana", "bunga"],
+    ["🌹", "バラ", "bara", "mawar"],
+    ["🌻", "ひまわり", "himawari", "bunga matahari"],
+    ["🌷", "チューリップ", "chuurippu", "tulip"],
+    ["🌺", "ハイビスカス", "haibisukasu", "kembang sepatu"],
+    ["🌳", "き", "ki", "pohon"],
+    ["🌲", "まつ", "matsu", "pinus"],
+    ["🌴", "やし", "yashi", "palem"],
+    ["🍁", "もみじ", "momiji", "daun maple"],
+    ["🍃", "は", "ha", "daun"],
+    ["🍂", "おちば", "ochiba", "daun gugur"],
+    ["🌱", "め", "me", "tunas"],
+    ["🌿", "くさ", "kusa", "rumput"],
+    ["🌾", "いね", "ine", "padi"],
+    ["🌵", "サボテン", "saboten", "kaktus"]
   ]);
 
   var MAKANAN = words([
@@ -430,16 +805,25 @@ h1 {
   ];
 
   var TOPICS = [
-    { group: "huruf", name: "Hiragana", preview: "あ", kind: "kana", cards: hira },
-    { group: "huruf", name: "Katakana", preview: "ア", kind: "kana", cards: kata },
-    { group: "gambar", name: "Hewan", preview: "🐱", kind: "word", cards: HEWAN },
+    { group: "huruf", name: "Hiragana", preview: "あ", kind: "kana", cards: hira, subs: kanaSubs(hira) },
+    { group: "huruf", name: "Katakana", preview: "ア", kind: "kana", cards: kata, subs: kanaSubs(kata) },
+    {
+      group: "gambar", name: "Hewan", preview: "🐱", kind: "word", cards: HEWAN,
+      subs: [
+        { name: "Darat", short: "Darat", preview: "🐘", cards: HEWAN_DARAT },
+        { name: "Laut", short: "Laut", preview: "🐬", cards: HEWAN_LAUT },
+        { name: "Udara", short: "Udara", preview: "🦅", cards: HEWAN_UDARA }
+      ]
+    },
+    { group: "gambar", name: "Tumbuhan", preview: "🌻", kind: "word", cards: TUMBUHAN },
     { group: "gambar", name: "Makanan & Minuman", preview: "🍜", kind: "word", cards: MAKANAN },
     { group: "gambar", name: "Alam & Benda", preview: "🌸", kind: "word", cards: ALAM }
   ];
 
   // ---------- Elements ----------
   function $(id) { return document.getElementById(id); }
-  var menu = $("menu"), play = $("play"), done = $("done");
+  var SCREEN_IDS = ["boot", "auth", "menu", "sub", "play", "done"];
+  var menu = $("menu"), sub = $("sub"), play = $("play"), done = $("done");
   var groupsEl = $("groups"), topicName = $("topicName"), counter = $("counter");
   var progressFill = $("progressFill"), stage = $("stage"), box = $("box"), glyph = $("glyph");
   var answer = $("answer"), reveal = $("reveal");
@@ -452,6 +836,23 @@ h1 {
     return n;
   }
 
+  function makeTile(o, onClick) {
+    var b = h("button", "tile");
+    b.type = "button";
+    var gl = h("span", "tile-glyph", o.preview);
+    gl.dataset.kind = o.kind;
+    gl.setAttribute("lang", "ja");
+    gl.setAttribute("aria-hidden", "true");
+    var txt = h("span");
+    txt.appendChild(h("span", "tile-name", o.name));
+    txt.appendChild(h("span", "tile-count", o.count));
+    b.appendChild(gl);
+    b.appendChild(txt);
+    b.appendChild(h("span", "tile-go", "→"));
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
   // ---------- Menu ----------
   GROUPS.forEach(function (g) {
     var sec = h("section", "group");
@@ -461,24 +862,38 @@ h1 {
     sec.appendChild(head);
     var list = h("div", "tiles");
     TOPICS.filter(function (t) { return t.group === g.key; }).forEach(function (t) {
-      var b = h("button", "tile");
-      b.type = "button";
-      var gl = h("span", "tile-glyph", t.preview);
-      gl.dataset.kind = t.kind;
-      gl.setAttribute("lang", "ja");
-      gl.setAttribute("aria-hidden", "true");
-      var txt = h("span");
-      txt.appendChild(h("span", "tile-name", t.name));
-      txt.appendChild(h("span", "tile-count", t.cards.length + " kartu"));
-      b.appendChild(gl);
-      b.appendChild(txt);
-      b.appendChild(h("span", "tile-go", "→"));
-      b.addEventListener("click", function () { start(t); });
-      list.appendChild(b);
+      var count = t.subs
+        ? t.subs.length + " bagian · " + t.cards.length + " kartu"
+        : t.cards.length + " kartu";
+      list.appendChild(makeTile(
+        { preview: t.preview, kind: t.kind, name: t.name, count: count },
+        function () { if (t.subs) openSub(t); else start(t); }
+      ));
     });
     sec.appendChild(list);
     groupsEl.appendChild(sec);
   });
+
+  // ---------- Sub menu ----------
+  function openSub(topic) {
+    $("subTitle").textContent = topic.name;
+    var list = $("subTiles");
+    list.textContent = "";
+    list.appendChild(makeTile(
+      { preview: topic.preview, kind: topic.kind, name: "Semua " + topic.name, count: topic.cards.length + " kartu" },
+      function () { start(topic); }
+    ));
+    topic.subs.forEach(function (s) {
+      var count = (s.hint ? s.hint + " · " : "") + s.cards.length + " kartu";
+      list.appendChild(makeTile(
+        { preview: s.preview, kind: topic.kind, name: s.name, count: count },
+        function () {
+          start({ name: topic.name + " · " + s.short, kind: topic.kind, cards: s.cards, parent: topic });
+        }
+      ));
+    });
+    show("sub");
+  }
 
   // ---------- Play state ----------
   var current = null, deck = [], idx = 0, state = "ask", t1 = null, t2 = null;
@@ -499,10 +914,15 @@ h1 {
 
   function show(name) {
     clearTimers();
-    menu.hidden = name !== "menu";
-    play.hidden = name !== "play";
-    done.hidden = name !== "done";
+    SCREEN_IDS.forEach(function (id) { $(id).hidden = id !== name; });
     window.scrollTo(0, 0);
+  }
+  window.EzanUI = { show: show };
+
+  function goBack() {
+    if (!sub.hidden) { show("menu"); return; }
+    if (current && current.parent) openSub(current.parent);
+    else show("menu");
   }
 
   function setPrimary(st, label) {
@@ -516,6 +936,8 @@ h1 {
     deck = shuffle(topic.cards.slice());
     idx = 0;
     topicName.textContent = topic.name;
+    $("back").textContent = topic.parent ? "← " + topic.parent.name : "← Menu";
+    $("toMenu").textContent = topic.parent ? "Pilih bagian lain" : "Balik ke menu";
     stage.dataset.kind = topic.kind;
     box.dataset.kind = topic.kind;
     show("play");
@@ -584,6 +1006,10 @@ h1 {
       $("doneSub").textContent = deck.length + " kartu " + current.name + " sudah kamu tebak.";
       show("done");
       $("again").focus({ preventScroll: true });
+      // Kabar ke sistem akun: satu sesi selesai (EXP dihitung di script Firebase)
+      document.dispatchEvent(new CustomEvent("ezan:session-complete", {
+        detail: { topic: current.name, cards: deck.length }
+      }));
     } else {
       showCard();
     }
@@ -596,13 +1022,14 @@ h1 {
 
   // ---------- Events ----------
   primary.addEventListener("click", press);
-  $("back").addEventListener("click", function () { show("menu"); });
-  $("toMenu").addEventListener("click", function () { show("menu"); });
+  $("back").addEventListener("click", goBack);
+  $("subBack").addEventListener("click", function () { show("menu"); });
+  $("toMenu").addEventListener("click", goBack);
   $("again").addEventListener("click", function () { start(current); });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && menu.hidden) {
-      show("menu");
+    if (e.key === "Escape" && (!play.hidden || !done.hidden || !sub.hidden)) {
+      goBack();
       return;
     }
     if (!play.hidden && e.target === document.body && (e.key === " " || e.key === "Enter")) {
@@ -610,7 +1037,395 @@ h1 {
       press();
     }
   });
+
+  // Kalau Firebase tidak sempat termuat, jangan biarkan layar "Memuat…" selamanya
+  setTimeout(function () {
+    if (!window.__ezanReady && !$("boot").hidden) {
+      $("bootMsg").textContent = "Firebase belum bisa dimuat. Periksa koneksi internet, lalu muat ulang halaman.";
+    }
+  }, 10000);
 })();
 </script>
 
-</body></html>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut, updateProfile
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+window.__ezanReady = true;
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD1cRXPiOk2X2zLCbm3qrSP0SrzZage3AQ",
+  authDomain: "ezanflashcard.firebaseapp.com",
+  projectId: "ezanflashcard",
+  storageBucket: "ezanflashcard.firebasestorage.app",
+  messagingSenderId: "811781945662",
+  appId: "1:811781945662:web:d68f4c1df252bb7ad2946f",
+  measurementId: "G-7MRKEMX8SV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const UI = window.EzanUI;
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n).toLocaleString("id-ID");
+
+// ---- logic:start
+const BASE_EXP = 20000;   // kebutuhan EXP Level 1
+const STEP_EXP = 2500;    // tambahan kebutuhan EXP tiap level
+
+// Level 1-20: 20.000 + 2.500 per level. Level 21+: 2x kebutuhan Level 20, lalu +2.500 per level.
+function maxExpFor(level) {
+  if (level >= 21) return 2 * (BASE_EXP + 19 * STEP_EXP) + (level - 21) * STEP_EXP;
+  return BASE_EXP + (level - 1) * STEP_EXP;
+}
+
+function titleFor(level) {
+  return level <= 10 ? "Newbie" : level <= 20 ? "Mid" : "Native";
+}
+
+// Tambah EXP; sisa EXP berlebih dibawa ke level berikutnya. Return jumlah level yang naik.
+function addExp(p, gain) {
+  p.xp += gain;
+  let ups = 0;
+  while (p.xp >= p.maxExp) {
+    p.xp -= p.maxExp;
+    p.level += 1;
+    p.maxExp = maxExpFor(p.level);
+    ups += 1;
+  }
+  p.title = titleFor(p.level);
+  return ups;
+}
+
+function localDate(d) {
+  d = d || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function dayDiff(a, b) {
+  const pa = a.split("-").map(Number), pb = b.split("-").map(Number);
+  return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+}
+
+// Streak yang tampil: putus kalau terakhir aktif lebih dari kemarin
+function effectiveStreak(p) {
+  if (!p.last_active) return 0;
+  return dayDiff(p.last_active, localDate()) <= 1 ? (Number(p.streak) || 0) : 0;
+}
+
+// Tandai aktif hari ini. Return true kalau ada perubahan.
+function touchActive(p) {
+  const today = localDate();
+  if (p.last_active === today) return false;
+  if (p.last_active && dayDiff(p.last_active, today) === 1) p.streak += 1;
+  else p.streak = 1;
+  p.last_active = today;
+  return true;
+}
+// ---- logic:end
+
+// ---------- State ----------
+let uid = null;
+let profile = null;
+let pendingUsername = "";
+
+function normalize(d, fallbackName) {
+  const level = Math.max(1, Math.floor(Number(d.level) || 1));
+  return {
+    username: String(d.username || fallbackName || "Pemain"),
+    xp: Math.max(0, Math.floor(Number(d.xp) || 0)),
+    maxExp: maxExpFor(level),
+    level: level,
+    title: titleFor(level),
+    streak: Math.max(0, Math.floor(Number(d.streak) || 0)),
+    last_active: typeof d.last_active === "string" ? d.last_active : ""
+  };
+}
+
+async function save() {
+  if (!uid || !profile) return false;
+  try {
+    await setDoc(doc(db, "users", uid), profile, { merge: true });
+    return true;
+  } catch (err) {
+    console.error("Gagal menyimpan profil:", err);
+    return false;
+  }
+}
+
+async function loadProfile(user) {
+  const ref = doc(db, "users", user.uid);
+  const snap = await getDoc(ref);
+  let isNew = false;
+  if (snap.exists()) {
+    profile = normalize(snap.data(), user.displayName);
+  } else {
+    isNew = true;
+    const fallback = pendingUsername || user.displayName || (user.email || "").split("@")[0];
+    profile = normalize({ username: fallback, level: 1, xp: 0, streak: 0, last_active: "" });
+  }
+  const changed = touchActive(profile);
+  if (isNew || changed) await setDoc(ref, profile, { merge: true });
+}
+
+// ---------- Rendering ----------
+function setBadge(node, title) {
+  node.textContent = title;
+  node.dataset.title = title;
+}
+
+function setBar(trackId, fillId, p) {
+  const pct = Math.max(0, Math.min(100, (p.xp / p.maxExp) * 100));
+  $(fillId).style.width = pct + "%";
+  const track = $(trackId);
+  track.setAttribute("aria-valuemax", String(p.maxExp));
+  track.setAttribute("aria-valuenow", String(p.xp));
+}
+
+function renderProfile() {
+  const p = profile;
+  $("meName").textContent = p.username;
+  $("meAvatar").textContent = (Array.from(p.username)[0] || "?").toUpperCase();
+  setBadge($("meTitle"), p.title);
+  $("meStreak").textContent = fmt(effectiveStreak(p));
+  $("meLevel").textContent = "Level " + p.level;
+  $("meExp").textContent = fmt(p.xp) + " / " + fmt(p.maxExp) + " EXP";
+  setBar("meBarTrack", "meBar", p);
+}
+
+function renderDone(gain, ups) {
+  const p = profile;
+  $("expResult").hidden = false;
+  $("expGain").textContent = "+" + fmt(gain) + " EXP";
+  const lv = $("expLevel");
+  lv.className = "exp-level" + (ups ? " up" : "");
+  lv.textContent = (ups ? "Naik level! Sekarang " : "") + "Level " + p.level + " · " + p.title;
+  setBar("expBarTrack", "expBar", p);
+  $("expMeta").textContent = fmt(p.xp) + " / " + fmt(p.maxExp) + " EXP · streak " + fmt(effectiveStreak(p)) + " hari";
+  $("expSave").textContent = "Menyimpan…";
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3800);
+}
+
+// ---------- Sesi selesai: EXP acak 100-1000 ----------
+document.addEventListener("ezan:session-complete", async () => {
+  $("expResult").hidden = true;
+  if (!profile) return;
+  const gain = Math.floor(Math.random() * 901) + 100;
+  const ups = addExp(profile, gain);
+  touchActive(profile);
+  renderProfile();
+  renderDone(gain, ups);
+  showToast("+" + fmt(gain) + " EXP" + (ups ? " · Naik ke Level " + profile.level + "!" : ""));
+  const ok = await save();
+  $("expSave").textContent = ok
+    ? "Tersimpan ke cloud."
+    : "Gagal menyimpan ke cloud. Akan dicoba lagi di sesi berikutnya.";
+});
+
+// ---------- Auth UI ----------
+let mode = "login";
+
+function showErr(msg) {
+  const e = $("authError");
+  e.textContent = msg;
+  e.hidden = !msg;
+}
+
+function setMode(m) {
+  mode = m;
+  const reg = m === "register";
+  $("tabLogin").setAttribute("aria-selected", String(!reg));
+  $("tabRegister").setAttribute("aria-selected", String(reg));
+  $("fieldUsername").hidden = !reg;
+  $("inPassword").autocomplete = reg ? "new-password" : "current-password";
+  $("authSubmit").textContent = reg ? "Daftar" : "Masuk";
+  showErr("");
+}
+
+function setBusy(b) {
+  const btn = $("authSubmit");
+  btn.disabled = b;
+  btn.textContent = b ? "Memproses…" : (mode === "register" ? "Daftar" : "Masuk");
+}
+
+function authMessage(err) {
+  switch (err && err.code) {
+    case "auth/email-already-in-use": return "Email ini sudah terdaftar. Coba masuk.";
+    case "auth/invalid-email": return "Format email tidak valid.";
+    case "auth/weak-password": return "Password terlalu lemah. Pakai minimal 6 karakter.";
+    case "auth/missing-password": return "Password belum diisi.";
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found": return "Email atau password salah.";
+    case "auth/too-many-requests": return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
+    case "auth/network-request-failed": return "Koneksi bermasalah. Periksa internet kamu.";
+    case "auth/operation-not-allowed":
+    case "auth/configuration-not-found": return "Login Email/Password belum diaktifkan di Firebase Console.";
+    default: return "Terjadi kesalahan (" + ((err && err.code) || "tidak diketahui") + ").";
+  }
+}
+
+function dbMessage(err) {
+  const c = err && err.code;
+  if (c === "permission-denied") return "Firestore menolak akses. Periksa aturan (rules) di Firebase Console.";
+  if (c === "unavailable") return "Tidak bisa terhubung ke Firestore. Periksa koneksi internet.";
+  if (c === "not-found") return "Database Firestore belum dibuat di project ini.";
+  return "Gagal memuat profil (" + (c || "error") + ").";
+}
+
+$("tabLogin").addEventListener("click", () => setMode("login"));
+$("tabRegister").addEventListener("click", () => setMode("register"));
+
+$("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = $("inUsername").value.trim();
+  const email = $("inEmail").value.trim();
+  const password = $("inPassword").value;
+
+  if (mode === "register" && (username.length < 3 || username.length > 20)) {
+    return showErr("Username harus 3 sampai 20 karakter.");
+  }
+  if (!email) return showErr("Email belum diisi.");
+  if (password.length < 6) return showErr("Password minimal 6 karakter.");
+
+  showErr("");
+  setBusy(true);
+  try {
+    if (mode === "register") {
+      pendingUsername = username;
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      try { await updateProfile(cred.user, { displayName: username }); } catch (_) { /* tidak fatal */ }
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    $("inPassword").value = "";
+  } catch (err) {
+    pendingUsername = "";
+    showErr(authMessage(err));
+  } finally {
+    setBusy(false);
+  }
+});
+
+$("btnLogout").addEventListener("click", () => { signOut(auth); });
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    profile = null;
+    uid = null;
+    $("expResult").hidden = true;
+    UI.show("auth");
+    return;
+  }
+  uid = user.uid;
+  try {
+    await loadProfile(user);
+    pendingUsername = "";
+    renderProfile();
+    UI.show("menu");
+  } catch (err) {
+    console.error("Gagal memuat profil:", err);
+    const msg = dbMessage(err);
+    uid = null;
+    profile = null;
+    try { await signOut(auth); } catch (_) { /* abaikan */ }
+    UI.show("auth");
+    showErr(msg);
+  }
+});
+
+// ---------- Leaderboard ----------
+const lb = $("lb");
+
+function mk(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function renderLeaderboard(rows) {
+  const list = $("lbList");
+  list.textContent = "";
+  rows.forEach((r, i) => {
+    const level = Math.max(1, Math.floor(Number(r.level) || 1));
+    const li = mk("li", "lb-row" + (r.uid === uid ? " is-me" : ""));
+    li.appendChild(mk("span", "lb-rank", String(i + 1)));
+
+    const who = mk("span", "lb-who");
+    who.appendChild(mk("span", "lb-name", r.username || "Pemain"));
+    const badge = mk("span", "badge");
+    setBadge(badge, titleFor(level));
+    who.appendChild(badge);
+    li.appendChild(who);
+
+    const lv = mk("span", "lb-num");
+    lv.appendChild(mk("strong", null, "Lv " + level));
+    lv.appendChild(mk("small", null, fmt(Number(r.xp) || 0) + " EXP"));
+    li.appendChild(lv);
+
+    const st = mk("span", "lb-num");
+    st.appendChild(mk("strong", null, String(effectiveStreak(r))));
+    st.appendChild(mk("small", null, "hari"));
+    li.appendChild(st);
+
+    list.appendChild(li);
+  });
+}
+
+async function loadLeaderboard() {
+  const status = $("lbStatus");
+  $("lbList").textContent = "";
+  status.textContent = "Memuat…";
+  const col = collection(db, "users");
+  try {
+    let rows;
+    let note = "";
+    try {
+      const snap = await getDocs(query(col, orderBy("level", "desc"), orderBy("xp", "desc"), limit(10)));
+      rows = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    } catch (err) {
+      if (err && err.code === "failed-precondition") {
+        // Index gabungan (level, xp) belum dibuat: urutkan EXP di sisi klien sementara
+        const snap = await getDocs(query(col, orderBy("level", "desc"), limit(100)));
+        rows = snap.docs.map((d) => ({ uid: d.id, ...d.data() }))
+          .sort((a, b) => (b.level - a.level) || (b.xp - a.xp))
+          .slice(0, 10);
+        note = "Urutan sementara. Buat index Firestore (level menurun, xp menurun) lewat link di console browser agar akurat.";
+      } else {
+        throw err;
+      }
+    }
+    renderLeaderboard(rows);
+    status.textContent = rows.length ? note : "Belum ada pemain.";
+  } catch (err) {
+    console.error("Gagal memuat leaderboard:", err);
+    status.textContent = "Gagal memuat leaderboard (" + ((err && err.code) || "error") + ").";
+  }
+}
+
+$("btnLb").addEventListener("click", () => {
+  lb.showModal();
+  loadLeaderboard();
+});
+$("lbClose").addEventListener("click", () => lb.close());
+lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+</script>
+</body>
+</html>
