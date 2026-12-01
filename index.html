@@ -1,0 +1,616 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kartu Nihongo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: one narrow column. Menu = two labelled groups of topic rows.
+   Play = progress, a ruled practice box, an answer slot, one thumb-height button. */
+:root {
+  --bg: #EEF2F5;
+  --surface: #FFFFFF;
+  --ink: #14233A;
+  --muted: #566579;
+  --line: #C9D3DE;
+  --guide: #BAC7D5;
+  --accent: #00808B;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #D6EDEF;
+  --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-kana: "Klee One", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1722;
+    --surface: #152231;
+    --ink: #E7EEF6;
+    --muted: #9AABBF;
+    --line: #2B3C50;
+    --guide: #31465C;
+    --accent: #4CC9D4;
+    --accent-ink: #052229;
+    --accent-soft: #143B44;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1722;
+  --surface: #152231;
+  --ink: #E7EEF6;
+  --muted: #9AABBF;
+  --line: #2B3C50;
+  --guide: #31465C;
+  --accent: #4CC9D4;
+  --accent-ink: #052229;
+  --accent-soft: #143B44;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+  padding-block: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#app {
+  max-width: 34rem;
+  min-height: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+.screen { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.muted { color: var(--muted); }
+
+/* Ruled practice paper: used by the big box and the small tile icons for kana */
+.box[data-kind="kana"],
+.tile-glyph[data-kind="kana"] {
+  background-color: var(--surface);
+  background-image:
+    repeating-linear-gradient(to bottom, var(--guide) 0 5px, transparent 5px 10px),
+    repeating-linear-gradient(to right, var(--guide) 0 5px, transparent 5px 10px);
+  background-size: 1px 100%, 100% 1px;
+  background-position: center, center;
+  background-repeat: no-repeat;
+}
+
+/* ---------- Menu ---------- */
+.intro { padding-block: 12px 4px; }
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.lead { margin: 10px 0 0; color: var(--muted); max-width: 34ch; }
+.groups { display: flex; flex-direction: column; gap: 28px; margin-top: 28px; }
+.group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 10px; }
+.group-head h2 {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.group-head p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.tiles { display: flex; flex-direction: column; gap: 10px; }
+.tile {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 10px 18px 10px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.tile-glyph {
+  width: 3.5rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-size: 1.9rem;
+  line-height: 1;
+  background-color: var(--surface);
+}
+.tile-glyph[data-kind="kana"] { font-family: var(--font-kana); font-weight: 600; }
+.tile-glyph[data-kind="word"] { font-family: var(--font-emoji); }
+.tile-name { display: block; font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+.tile-count { display: block; color: var(--muted); font-size: 0.85rem; }
+.tile-go { color: var(--muted); font-size: 1.2rem; }
+@media (hover: hover) {
+  .tile:hover { border-color: var(--accent); }
+  .tile:hover .tile-go { color: var(--accent); }
+}
+.tile:active { transform: translateY(1px); }
+
+/* ---------- Play ---------- */
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.ghost {
+  min-height: 44px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.topic-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.counter { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; min-width: 3.4rem; text-align: right; }
+.progress { height: 4px; margin-top: 12px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
+
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding-block: 20px;
+  min-width: 0;
+}
+.box {
+  width: min(100%, 21rem, 40vh);
+  aspect-ratio: 1;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background-color: var(--surface);
+  overflow: hidden;
+}
+.glyph { line-height: 1; user-select: none; }
+.box[data-kind="kana"] .glyph {
+  font-family: var(--font-kana);
+  font-weight: 600;
+  font-size: 9rem;
+  font-size: clamp(4.5rem, 62cqw, 15rem);
+}
+.box[data-kind="word"] .glyph {
+  font-family: var(--font-emoji);
+  font-size: 6.5rem;
+  font-size: clamp(4rem, 50cqw, 12rem);
+}
+
+.answer {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 9rem;
+}
+.stage[data-kind="kana"] .answer { min-height: 5.5rem; }
+.answer > * { grid-area: 1 / 1; }
+.ph { font-size: 3rem; font-weight: 700; color: var(--muted); opacity: 0.55; transition: opacity 0.15s; }
+.reveal {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.answer.shown .ph { opacity: 0; }
+.answer.shown .reveal { opacity: 1; transform: none; }
+.ans-main { font-size: 4rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--accent); }
+.ans-note { color: var(--muted); font-size: 0.95rem; }
+.ans-kana { font-family: var(--font-kana); font-weight: 600; font-size: 2.6rem; line-height: 1.2; }
+.ans-romaji { color: var(--accent); font-weight: 700; font-size: 1.15rem; }
+.ans-arti { font-weight: 600; font-size: 1.25rem; }
+
+.primary {
+  position: relative;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  overflow: hidden;
+}
+.primary-label { position: relative; }
+.fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 5px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.primary:not([data-state="count"]) .fill { opacity: 0; }
+.primary[data-state="count"] { background: var(--accent-soft); color: var(--ink); cursor: default; }
+.primary:active:not([data-state="count"]) { transform: translateY(1px); }
+
+.secondary {
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0 20px;
+  background: transparent;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+/* ---------- Done ---------- */
+.done-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding-block: 24px;
+}
+.done-kana { margin: 0; font-family: var(--font-kana); font-weight: 600; font-size: clamp(3.5rem, 18vw, 5.5rem); line-height: 1.15; }
+.done-body h2 { margin: 0; font-size: 1.4rem; font-weight: 800; text-wrap: balance; }
+.done-body p.muted { margin: 0; }
+.actions { display: grid; gap: 10px; width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .fill { display: none; }
+  .reveal { transform: none; }
+}
+</style>
+
+<main id="app">
+  <section id="menu" class="screen" aria-labelledby="title">
+    <header class="intro">
+      <h1 id="title">Kartu Nihongo</h1>
+      <p class="lead">Pilih topik, tebak dulu, lalu tekan Udah jawab. Jawaban muncul 2 detik kemudian.</p>
+    </header>
+    <div id="groups" class="groups"></div>
+  </section>
+
+  <section id="play" class="screen" hidden>
+    <header class="bar">
+      <button id="back" class="ghost" type="button">← Menu</button>
+      <h2 id="topicName" class="topic-name"></h2>
+      <span id="counter" class="counter"></span>
+    </header>
+    <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+    <div id="stage" class="stage">
+      <div id="box" class="box"><span id="glyph" class="glyph" lang="ja"></span></div>
+      <div id="answer" class="answer" aria-live="polite">
+        <div class="ph" aria-hidden="true">?</div>
+        <div id="reveal" class="reveal" aria-hidden="true"></div>
+      </div>
+    </div>
+    <button id="primary" class="primary" type="button" data-state="ask">
+      <span id="fill" class="fill" aria-hidden="true"></span>
+      <span id="primaryLabel" class="primary-label">Udah jawab</span>
+    </button>
+  </section>
+
+  <section id="done" class="screen" hidden>
+    <div class="done-body">
+      <p class="done-kana" lang="ja" aria-hidden="true">おわり</p>
+      <h2>Semua kartu sudah lewat</h2>
+      <p id="doneSub" class="muted"></p>
+    </div>
+    <div class="actions">
+      <button id="again" class="primary" type="button">Ulang, urutan diacak</button>
+      <button id="toMenu" class="secondary" type="button">Balik ke menu</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  // ---------- Data ----------
+  // Hiragana dan romaji berpasangan; katakana dibuat dari hiragana (kode + 0x60).
+  var HIRA_DATA =
+    "あ a い i う u え e お o " +
+    "か ka き ki く ku け ke こ ko " +
+    "さ sa し shi す su せ se そ so " +
+    "た ta ち chi つ tsu て te と to " +
+    "な na に ni ぬ nu ね ne の no " +
+    "は ha ひ hi ふ fu へ he ほ ho " +
+    "ま ma み mi む mu め me も mo " +
+    "や ya ゆ yu よ yo " +
+    "ら ra り ri る ru れ re ろ ro " +
+    "わ wa を o ん n";
+  var NOTES = { "を": "dibaca o, ditulis wo" };
+
+  function toKata(s) {
+    return Array.from(s).map(function (c) {
+      return String.fromCharCode(c.charCodeAt(0) + 0x60);
+    }).join("");
+  }
+
+  var hira = [], kata = [];
+  var tok = HIRA_DATA.trim().split(/\s+/);
+  for (var i = 0; i < tok.length; i += 2) {
+    var note = NOTES[tok[i]] || "";
+    hira.push({ q: tok[i], a: tok[i + 1], note: note });
+    kata.push({ q: toKata(tok[i]), a: tok[i + 1], note: note });
+  }
+
+  function words(rows) {
+    return rows.map(function (r) { return { q: r[0], kana: r[1], romaji: r[2], arti: r[3] }; });
+  }
+
+  var HEWAN = words([
+    ["🐶", "いぬ", "inu", "anjing"],
+    ["🐱", "ねこ", "neko", "kucing"],
+    ["🐦", "とり", "tori", "burung"],
+    ["🐟", "さかな", "sakana", "ikan"],
+    ["🐄", "うし", "ushi", "sapi"],
+    ["🐴", "うま", "uma", "kuda"],
+    ["🐒", "さる", "saru", "monyet"],
+    ["🐰", "うさぎ", "usagi", "kelinci"],
+    ["🐢", "かめ", "kame", "kura-kura"],
+    ["🐘", "ぞう", "zou", "gajah"],
+    ["🐯", "とら", "tora", "harimau"],
+    ["🐸", "かえる", "kaeru", "katak"],
+    ["🦁", "ライオン", "raion", "singa"]
+  ]);
+
+  var MAKANAN = words([
+    ["🍎", "りんご", "ringo", "apel"],
+    ["🍌", "バナナ", "banana", "pisang"],
+    ["🍊", "みかん", "mikan", "jeruk mandarin"],
+    ["🍉", "すいか", "suika", "semangka"],
+    ["🍓", "いちご", "ichigo", "stroberi"],
+    ["🥚", "たまご", "tamago", "telur"],
+    ["🍚", "ごはん", "gohan", "nasi"],
+    ["🍞", "パン", "pan", "roti"],
+    ["💧", "みず", "mizu", "air"],
+    ["🍵", "おちゃ", "ocha", "teh"],
+    ["🥛", "ぎゅうにゅう", "gyuunyuu", "susu"],
+    ["🍜", "ラーメン", "raamen", "ramen"],
+    ["🍣", "すし", "sushi", "sushi"],
+    ["🍙", "おにぎり", "onigiri", "nasi kepal"]
+  ]);
+
+  var ALAM = words([
+    ["☀️", "たいよう", "taiyou", "matahari"],
+    ["🌙", "つき", "tsuki", "bulan"],
+    ["⭐", "ほし", "hoshi", "bintang"],
+    ["🌧️", "あめ", "ame", "hujan"],
+    ["⛰️", "やま", "yama", "gunung"],
+    ["🌊", "うみ", "umi", "laut"],
+    ["🌸", "さくら", "sakura", "bunga sakura"],
+    ["🌳", "き", "ki", "pohon"],
+    ["🔥", "ひ", "hi", "api"],
+    ["☁️", "くも", "kumo", "awan"],
+    ["🚗", "くるま", "kuruma", "mobil"],
+    ["🚃", "でんしゃ", "densha", "kereta listrik"],
+    ["🚲", "じてんしゃ", "jitensha", "sepeda"],
+    ["📖", "ほん", "hon", "buku"],
+    ["🏠", "いえ", "ie", "rumah"]
+  ]);
+
+  var GROUPS = [
+    { key: "huruf", title: "Huruf", hint: "Tebak cara bacanya" },
+    { key: "gambar", title: "Gambar", hint: "Tebak kata Jepangnya" }
+  ];
+
+  var TOPICS = [
+    { group: "huruf", name: "Hiragana", preview: "あ", kind: "kana", cards: hira },
+    { group: "huruf", name: "Katakana", preview: "ア", kind: "kana", cards: kata },
+    { group: "gambar", name: "Hewan", preview: "🐱", kind: "word", cards: HEWAN },
+    { group: "gambar", name: "Makanan & Minuman", preview: "🍜", kind: "word", cards: MAKANAN },
+    { group: "gambar", name: "Alam & Benda", preview: "🌸", kind: "word", cards: ALAM }
+  ];
+
+  // ---------- Elements ----------
+  function $(id) { return document.getElementById(id); }
+  var menu = $("menu"), play = $("play"), done = $("done");
+  var groupsEl = $("groups"), topicName = $("topicName"), counter = $("counter");
+  var progressFill = $("progressFill"), stage = $("stage"), box = $("box"), glyph = $("glyph");
+  var answer = $("answer"), reveal = $("reveal");
+  var primary = $("primary"), primaryLabel = $("primaryLabel"), fill = $("fill");
+
+  function h(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  // ---------- Menu ----------
+  GROUPS.forEach(function (g) {
+    var sec = h("section", "group");
+    var head = h("div", "group-head");
+    head.appendChild(h("h2", null, g.title));
+    head.appendChild(h("p", null, g.hint));
+    sec.appendChild(head);
+    var list = h("div", "tiles");
+    TOPICS.filter(function (t) { return t.group === g.key; }).forEach(function (t) {
+      var b = h("button", "tile");
+      b.type = "button";
+      var gl = h("span", "tile-glyph", t.preview);
+      gl.dataset.kind = t.kind;
+      gl.setAttribute("lang", "ja");
+      gl.setAttribute("aria-hidden", "true");
+      var txt = h("span");
+      txt.appendChild(h("span", "tile-name", t.name));
+      txt.appendChild(h("span", "tile-count", t.cards.length + " kartu"));
+      b.appendChild(gl);
+      b.appendChild(txt);
+      b.appendChild(h("span", "tile-go", "→"));
+      b.addEventListener("click", function () { start(t); });
+      list.appendChild(b);
+    });
+    sec.appendChild(list);
+    groupsEl.appendChild(sec);
+  });
+
+  // ---------- Play state ----------
+  var current = null, deck = [], idx = 0, state = "ask", t1 = null, t2 = null;
+
+  function clearTimers() {
+    if (t1) clearTimeout(t1);
+    if (t2) clearTimeout(t2);
+    t1 = t2 = null;
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var x = a[i]; a[i] = a[j]; a[j] = x;
+    }
+    return a;
+  }
+
+  function show(name) {
+    clearTimers();
+    menu.hidden = name !== "menu";
+    play.hidden = name !== "play";
+    done.hidden = name !== "done";
+    window.scrollTo(0, 0);
+  }
+
+  function setPrimary(st, label) {
+    primary.dataset.state = st;
+    primaryLabel.textContent = label;
+    primary.setAttribute("aria-disabled", st === "count" ? "true" : "false");
+  }
+
+  function start(topic) {
+    current = topic;
+    deck = shuffle(topic.cards.slice());
+    idx = 0;
+    topicName.textContent = topic.name;
+    stage.dataset.kind = topic.kind;
+    box.dataset.kind = topic.kind;
+    show("play");
+    showCard();
+    primary.focus({ preventScroll: true });
+  }
+
+  function buildAnswer(c) {
+    reveal.textContent = "";
+    if (current.kind === "kana") {
+      reveal.appendChild(h("div", "ans-main", c.a));
+      if (c.note) reveal.appendChild(h("div", "ans-note", c.note));
+    } else {
+      var k = h("div", "ans-kana", c.kana);
+      k.setAttribute("lang", "ja");
+      reveal.appendChild(k);
+      reveal.appendChild(h("div", "ans-romaji", c.romaji));
+      reveal.appendChild(h("div", "ans-arti", c.arti));
+    }
+  }
+
+  function showCard() {
+    clearTimers();
+    var c = deck[idx];
+    state = "ask";
+    glyph.textContent = c.q;
+    if (current.kind === "word") {
+      glyph.setAttribute("role", "img");
+      glyph.setAttribute("aria-label", "Gambar yang harus ditebak");
+    } else {
+      glyph.removeAttribute("role");
+      glyph.removeAttribute("aria-label");
+    }
+    buildAnswer(c);
+    answer.classList.remove("shown");
+    reveal.setAttribute("aria-hidden", "true");
+    counter.textContent = (idx + 1) + " / " + deck.length;
+    progressFill.style.width = ((idx + 1) / deck.length * 100) + "%";
+    fill.style.transition = "none";
+    fill.style.transform = "scaleX(0)";
+    setPrimary("ask", "Udah jawab");
+  }
+
+  function startCount() {
+    state = "count";
+    setPrimary("count", "Jawaban muncul dalam 2…");
+    fill.style.transition = "none";
+    fill.style.transform = "scaleX(0)";
+    void fill.offsetWidth;
+    fill.style.transition = "transform 2s linear";
+    fill.style.transform = "scaleX(1)";
+    t1 = setTimeout(function () { setPrimary("count", "Jawaban muncul dalam 1…"); }, 1000);
+    t2 = setTimeout(revealAnswer, 2000);
+  }
+
+  function revealAnswer() {
+    state = "next";
+    answer.classList.add("shown");
+    reveal.setAttribute("aria-hidden", "false");
+    setPrimary("next", idx === deck.length - 1 ? "Selesai" : "Lanjut →");
+  }
+
+  function nextCard() {
+    idx += 1;
+    if (idx >= deck.length) {
+      $("doneSub").textContent = deck.length + " kartu " + current.name + " sudah kamu tebak.";
+      show("done");
+      $("again").focus({ preventScroll: true });
+    } else {
+      showCard();
+    }
+  }
+
+  function press() {
+    if (state === "ask") startCount();
+    else if (state === "next") nextCard();
+  }
+
+  // ---------- Events ----------
+  primary.addEventListener("click", press);
+  $("back").addEventListener("click", function () { show("menu"); });
+  $("toMenu").addEventListener("click", function () { show("menu"); });
+  $("again").addEventListener("click", function () { start(current); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && menu.hidden) {
+      show("menu");
+      return;
+    }
+    if (!play.hidden && e.target === document.body && (e.key === " " || e.key === "Enter")) {
+      e.preventDefault();
+      press();
+    }
+  });
+})();
+</script>
+
+</body></html>
